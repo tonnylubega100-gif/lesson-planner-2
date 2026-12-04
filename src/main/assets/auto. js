@@ -1,0 +1,86 @@
+var scheme = [];
+var DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var oldHome = home;
+home = function () {
+  oldHome();
+  app.insertAdjacentHTML('afterbegin', btn('Auto plans from scheme of work', 'autoScreen()', true));
+};
+
+function autoScreen() {
+  scheme = [];
+  var options = choices().map(function (x, i) {
+    return '<option value="' + i + '">' + esc(x.c.key + ' - ' + x.subject) + '</option>';
+  }).join('');
+  var ticks = DAYS.map(function (d, i) {
+    return '<label class="tick"><input type="checkbox" class="day" value="' + i + '">' + d + '</label>';
+  }).join('');
+  show('auto', '<h2>Auto lesson plans</h2><label>1. Scheme of work (Word .docx)</label>' +
+    '<input type="file" id="file" onchange="readScheme(this.files[0])"><p id="status">No file chosen.</p>' +
+    '<label>2. Class and subject</label><select id="who">' + options + '</select>' +
+    field('aterm', '3. Term', '') + field('start', '4. Monday of week 1', '', 'date') +
+    '<label>5. Lesson days</label>' + ticks + field('time', '6. Start time', '07:20', 'time') +
+    btn('Generate all plans', 'generate()', true));
+}
+
+async function documentXml(file) {
+  var data = new Uint8Array(await file.arrayBuffer());
+  var v = new DataView(data.buffer);
+  var end = data.length - 22;
+  while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error('This is not a .docx file.');
+  var pos = v.getUint32(end + 16, true);
+  for (var n = v.getUint16(end + 10, true); n > 0; n--) {
+    var method = v.getUint16(pos + 10, true), size = v.getUint32(pos + 20, true);
+    var nameLen = v.getUint16(pos + 28, true), local = v.getUint32(pos + 42, true);
+    var name = new TextDecoder().decode(data.subarray(pos + 46, pos + 46 + nameLen));
+    if (name === 'word/document.xml') {
+      var from = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+      var body = data.subarray(from, from + size);
+      if (method === 0) return new TextDecoder().decode(body);
+      var stream = new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(stream).text();
+    }
+    pos += 46 + nameLen + v.getUint16(pos + 30, true) + v.getUint16(pos + 32, true);
+  }
+  throw new Error('This is not a Word document.');
+}
+
+function kids(node, name) {
+  return Array.prototype.filter.call(node.children, function (c) { return c.localName === name; });
+}
+function paraText(p) {
+  var out = '';
+  Array.prototype.forEach.call(p.getElementsByTagName('*'), function (e) {
+    if (e.localName === 't') out += e.textContent;
+    if (e.localName === 'tab' && e.parentNode.localName === 'r') out += ' ';
+    if (e.localName === 'br') out += '\n';
+  });
+  return out.trim();
+}
+function cellText(c) {
+  return Array.prototype.filter.call(c.getElementsByTagName('*'), function (e) { return e.localName === 'p'; })
+    .map(paraText).filter(Boolean).join('\n');
+}
+function readLabels(line, head) {
+  var re = /(SUBJECT|NAME OF TEACHER|TEACHER.?S NAME|CLASS|TERM|YEAR|THEME\s*\/\s*TOPIC|THEME|TOPIC(?:\s*[\d.]+)?|COMPETENCY|COMPETENCE)\s*:/gi;
+  var found = [], m;
+  while ((m = re.exec(line))) found.push({key: m[1].toUpperCase(), at: m.index, end: re.lastIndex});
+  found.forEach(function (f, i) {
+    var value = line.slice(f.end, i + 1 < found.length ? found[i + 1].at : line.length).trim();
+    if (!value) return;
+    if (f.key.indexOf('/') > 0) head.topic = value;
+    else if (f.key === 'THEME') head.theme = value;
+    else if (f.key.indexOf('TOPIC') === 0) head.topic = value;
+    else if (f.key.indexOf('COMPETEN') === 0) head.competency = value;
+  });
+}
+function columnName(title) {
+  var t = title.toLowerCase();
+  if (t.indexOf('week') >= 0) return 'week';
+  if (t.indexOf('period') >= 0) return 'periods';
+  if (t.indexOf('focus') >= 0) return 'focus';
+  if (t.indexOf('evidence') >= 0) return 'evidence';
+  if (t.indexOf('outcome') >= 0) return 'outcome';
+  if (t.indexOf('method') >= 0) return 'method';
+  if (t.indexOf('resource') >= 0) return 'resources';
+  if (
