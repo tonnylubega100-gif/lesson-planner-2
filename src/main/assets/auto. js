@@ -196,42 +196,17 @@ function viewAll(count) {
 }
 
 /* ---------- built-in syllabus (NCDC Lower Secondary Biology, S.1) ---------- */
-var SYL = {Biology: {'S.1': [
-{t:'1.1 Introduction to Biology',term:'One',p:8,theme:'Diversity of living things',comp:'The learner understands biology as a study of life and that all living organisms experience common life processes.',
-out:['Appreciate that biology is the study of life','Appreciate that biology is applied in everyday life','Understand that life processes are common to all living things but are manifested differently in different organisms'],
-act:['In pairs, discuss and report the meaning of biology','Observe plants and animals and identify characteristics that show they are living','Research and record the seven characteristics of living things','In groups, list what plants and animals need to maintain life processes; record common and different life processes in a table'],
-ass:['Listen and observe as learners explain the meaning of biology','Check the comparison table of life processes','Listen to learners explain why a moving vehicle is not a living organism']},
-{t:'1.2 Cells',term:'One',p:20,theme:'Diversity of living things',comp:'The learner appreciates the cell as the basic unit of living organisms including how the structures of different specialized cells are related to their functions.',
-out:['Know that the basic unit of living organisms is a cell','Know and understand the structure and functions of a typical animal cell and plant cell','Understand the structure of specialized cells in terms of their functions in an organism','Understand levels of organization in organisms (cell, tissue, organ, system, organism)'],
-act:['Observe prepared slides of plant and animal cells, draw cells and identify similarities and differences','Draw and label the animal and plant cell as seen under a light microscope','Research the functions of the parts of a cell and annotate the diagrams','Draw examples of specialised cells and explain how they differ','In groups, list cells, tissues, organs and systems of the human body and explain the five levels of organization'],
-ass:['Listen as learners explain similarities and differences between plant and animal cells','Evaluate the quality of learners’ drawings and labels','Observe group simulations of organ systems working together','Peer assessment and discussion']},
-{t:'1.3.1 Classification',term:'One',p:8,theme:'Diversity of living things',comp:'The learner understands that classification is the sorting out of living things based on their similarities.',
-out:['Understand the concept of classification of organisms at different levels','Understand that each organism has a Latin name consisting of the genus followed by the species'],
-act:['Use the analogy of books classified in a library','Compare the biological hierarchy with political administration levels in Uganda (district, county, sub-county)','In groups, write common and Latin names of familiar species and discuss why Latin names matter'],
-ass:['Evaluate reports on similarities and differences between animals and plants','Check that learners recall the seven levels in order with examples','Learners explain the value of the Latin binomial system']},
-{t:'1.3.2 The Five Kingdoms of Living Organisms',term:'Two',p:30,theme:'Diversity of living things',comp:'The learner knows the key characteristics of the five kingdoms of living organisms and is able to identify examples of organisms from each kingdom.',
-out:['Identify three characteristics of organisms in kingdom Monera, Protoctista and Fungi','Know examples of organisms in kingdom Monera, Protoctista and Fungi','Understand the value of microorganisms in food-making processes','Identify three characteristics of organisms in kingdom Plantae','Know examples of vascular and non-vascular plants, angiosperms and gymnosperms, monocots and dicots','Identify three characteristics of organisms in kingdom Animalia','Know examples of organisms in phyla Platyhelminthes, Nematoda, Annelida and Mollusca','Describe the common characteristics and give examples of phylum Arthropoda and its classes','Describe the common characteristics and give examples of phylum Chordata and its classes'],
-act:['Use pictures and group characteristics to identify organisms in the five kingdoms','Construct simple identification keys and use them','Research and write about the use of bacteria and fungi in making yoghurt, cheese, bread and alcohol','Design and carry out an experiment on conditions for yoghurt production and write a report','Research characteristics and differences of plant categories and present findings','Research characteristics of arthropod classes and present findings','Research the five classes of Chordata (fish, amphibians, reptiles, birds, mammals) and present findings'],
-ass:['Observe learners as they develop and use identification keys','Listen to conversations and ask probing questions','Observe and listen to group presentations','Evaluate keys, tables, experiment reports, diagrams and drawings']},
-{t:'1.3.3 Viruses',term:'Two',p:6,theme:'Diversity of living things',comp:'The learner understands the characteristics of viruses, their means of infection and transmission as well as the symptoms of some key examples.',
-out:['Understand that viruses have characteristics similar to other living organisms, and key differences','Understand the symptoms, transmission and prevention of HIV, Ebola, hepatitis and Cassava mosaic virus'],
-act:['In groups, research symptoms, transmission and prevention of HIV, Ebola, hepatitis and Cassava mosaic virus','Develop and present a short drama on transmission and prevention of a virus','Write and present a report on strategies for preventing these virus infections'],
-ass:['Confirm groups use reliable sources of information','Listen to group discussions and presentations; invite peer feedback','Evaluate written reports']},
-{t:'1.4 Insects',term:'Three',p:20,theme:'Diversity of living things',comp:'The learner understands the characteristics of insects, relates structures to their functions in some common insects, and appreciates that insects have a direct or indirect effect on the well-being of other organisms.',
-out:['Identify the observable external features of a housefly, cockroach, mosquito, termite, bee and butterfly','Construct a dichotomous key','Appreciate the useful and harmful effects of a housefly, cockroach, mosquito, bee and butterfly','Know the methods of controlling the harmful stages of a housefly, cockroach, mosquito and butterfly'],
-act:['In pairs, use a hand lens to observe insects (head, thorax, abdomen)','Create a table and record observations comparing the insects','Draw and label the insects and annotate the functions of the structures','Construct a dichotomous key for any four insects','Research methods of controlling harmful stages and present advice to the class'],
-ass:['Observe pairs and check that they identify the parts, draw, label and construct working keys','Listen to conversations and monitor progress','Evaluate the products of each activity']},
-{t:'1.5 Flowering Plants',term:'Three',p:16,theme:'Diversity of living things',comp:'The learner understands that different parts of flowering plants carry out different functions, and understands how the parts are suited to their functions.',
-out:['Know the external parts of a typical flowering plant','Understand how the structures of monocot and dicot roots, stems, leaves, flowers and fruits suit their functions','Classify leaves'],
-act:['In pairs, draw and label the parts of a dicot and a monocot plant','Compare structural features of the two plants and present observations','Discuss how each structure suits its function and annotate the drawings','Draw and label the parts of a flower and explain how each part suits its function','Classify leaves and construct a dichotomous key for not more than four leaves','Observe a bean seed and a tomato or other fruit; write similarities and differences'],
-ass:['Observe pairs and check that they interpret specimens and identify functions correctly','Monitor understanding and contributions to class discussion','Evaluate the quality of products from activities']}
-]}};
+(function () { var s = document.createElement('script'); s.src = 'syllabus.js'; document.head.appendChild(s); })();
+function levelOf(x) { return x.c.key.split(' ')[0]; }
+function subjectOf(x) { var s = x.subject.toLowerCase(); return /bio/.test(s) ? 'Biology' : /chem/.test(s) ? 'Chemistry' : ''; }
+function termName(t) { t = String(t).toLowerCase(); return /(^|\b)(1|one|i)\b/.test(t) ? 'One' : /(^|\b)(2|two|ii)\b/.test(t) ? 'Two' : /(^|\b)(3|three|iii)\b/.test(t) ? 'Three' : ''; }
 
 var notes = load('notes', []);
 
 function topicList() {
-  var x = choices()[val('who')], list = (SYL[x.subject] || {})[x.c.key.split(' ')[0]] || [];
-  return list;
+  var x = choices()[val('who')];
+  if (!window.SYL) return [];
+  return (SYL[subjectOf(x)] || {})[levelOf(x)] || [];
 }
 
 function schemeCreator() {
@@ -239,7 +214,7 @@ function schemeCreator() {
     return '<option value="' + i + '">' + esc(x.c.key + ' - ' + x.subject) + '</option>';
   }).join('');
   show('creator', '<h2>Scheme creator</h2><label>1. Class and subject</label><select id="who" onchange="creatorTopics()">' + options + '</select>' +
-    field('aterm', '2. Term', '') + field('start', '3. Monday of week 1', '', 'date') +
+    field('aterm', '2. Term (One, Two or Three)', '').replace('<input','<input onchange="creatorTopics()"') + field('start', '3. Monday of week 1', '', 'date') +
     field('weeks', '4. Number of weeks', '12', 'number') +
     field('perweek', '5. Usual periods per week', '4', 'number') +
     '<label>6. Periods in each week (change it for short weeks; 0 = exams or holiday)</label><div id="weeklist"></div>' +
@@ -255,11 +230,11 @@ function creatorWeeks() {
 function creatorTopics() {
   var list = topicList(), h;
   if (list.length) {
-    h = '<label>7. Tick the topics for this term</label>' + list.map(function (t, i) {
-      return '<label class="tick"><input type="checkbox" class="tp" value="' + i + '"' + (t.term === val('aterm') || /^(one|two|three|1|2|3)$/i.test(val('aterm')) ? '' : '') + '>' + esc(t.t) + ' (' + t.p + ' periods)</label>';
+    h = '<label>7. Topics (the syllabus topics for your term are already ticked)</label>' + list.map(function (t, i) {
+      return '<label class="tick"><input type="checkbox" class="tp" value="' + i + '"' + (t.term === termName(val('aterm')) ? ' checked' : '') + '>' + esc(t.t) + ' (Term ' + t.term + ', ' + t.p + ' periods)</label>';
     }).join('');
   } else {
-    h = '<p>This class and subject has no built-in syllabus yet. Type your topic and outcomes (one outcome per line).</p>' +
+    h = '<p>No built-in syllabus for this class and subject (only Biology and Chemistry, S.1 to S.4). Type your topic and outcomes (one outcome per line).</p>' +
       field('ctopic', 'Topic', '') + field('cperiods', 'Periods for the topic', '12', 'number') + area('coutcomes', 'Learning outcomes (one per line)', '') + area('cactivities', 'Learning activities (one per line)', '');
   }
   document.getElementById('topics').innerHTML = h;
@@ -356,25 +331,4 @@ async function readNote(file) {
   try {
     if (/\.docx$/i.test(file.name)) {
       var doc = new DOMParser().parseFromString(await documentXml(file), 'application/xml');
-      text = Array.prototype.filter.call(doc.getElementsByTagName('*'), function (e) { return e.localName === 'p'; }).map(paraText).filter(Boolean).join('\n');
-    } else if (/\.txt$/i.test(file.name)) text = await file.text();
-    else { alert('Please choose a .docx or .txt file.'); return; }
-  } catch (e) { alert('Could not read: ' + e.message); return; }
-  document.getElementById('ntext').value = text;
-  if (!val('ntitle')) document.getElementById('ntitle').value = file.name.replace(/\.[^.]+$/, '');
-}
-function saveNote() {
-  if (!val('ntext')) { alert('Add some notes first.'); return; }
-  notes.push({title: val('ntitle') || 'Notes', text: document.getElementById('ntext').value});
-  try { store('notes', notes); } catch (e) { alert('Phone storage is full. Notes were not saved.'); notes.pop(); }
-  notesScreen();
-}
-function delNote(i) { notes.splice(i, 1); store('notes', notes); notesScreen(); }
-
-var oldHome = home;
-home = function () {
-  oldHome();
-  Array.prototype.forEach.call(app.querySelectorAll('button'), function (b) { if (/next stage/i.test(b.textContent)) b.remove(); });
-  app.insertAdjacentHTML('afterbegin', btn('Scheme creator', 'schemeCreator()', true) + btn('Auto plans from scheme file', 'autoScreen()', true) + btn('My notes (' + notes.length + ')', 'notesScreen()'));
-};
-if (profile) home();
+      text = Array.prototype.filter.call(doc.getElementsByTagName('*'), function (e) { return e.localName === 'p'; }
