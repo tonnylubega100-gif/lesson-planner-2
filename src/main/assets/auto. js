@@ -168,7 +168,7 @@ function generate() {
         diff: 'Mixed-ability groups; extra guidance for learners who need support; challenge questions for fast learners.',
         words: focus, resources: (r.resources || 'Chalkboard, charts, textbook') + (r.noteTitle ? '; my notes: ' + r.noteTitle : ''), refs: r.refs || 'NCDC syllabus',
         introMin: intro, introAct: 'Teacher asks questions on the previous lesson and introduces: ' + focus, introAss: 'Oral questions',
-        devMin: minutes - intro - reflect - end, devAct: method + (r.note ? '\nFrom my notes: ' + r.note : ''), devAss: evidence,
+        devMin: minutes - intro - reflect - end, devAct: method, devAss: evidence,
         reflectMin: reflect, reflectAct: 'Learners share what they have learnt and ask questions.', reflectAss: 'Listen to learners’ explanations',
         endMin: end, endAct: 'Teacher and learners summarise the lesson. Learners attempt the worksheet.', endAss: 'Check learners’ answers',
         learner: '', self: '',
@@ -196,7 +196,7 @@ function viewAll(count) {
 }
 
 /* ---------- built-in syllabus (NCDC Lower Secondary Biology, S.1) ---------- */
-(function () { var s = document.createElement('script'); s.src = 'syllabus.js'; document.head.appendChild(s); })();
+(function () { var s = document.createElement('script'); s.charset = 'utf-8'; s.src = 'syllabus.js'; document.head.appendChild(s); })();
 function levelOf(x) { return x.c.key.split(' ')[0]; }
 function subjectOf(x) { var s = x.subject.toLowerCase(); return /bio/.test(s) ? 'Biology' : /chem/.test(s) ? 'Chemistry' : ''; }
 function termName(t) { t = String(t).toLowerCase(); return /(^|\b)(1|one|i)\b/.test(t) ? 'One' : /(^|\b)(2|two|ii)\b/.test(t) ? 'Two' : /(^|\b)(3|three|iii)\b/.test(t) ? 'Three' : ''; }
@@ -294,15 +294,22 @@ function createScheme() {
 }
 function attachNote(row) {
   if (!notes.length) return;
-  var words = (row.focus || '').toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 4; }), best = null, score = 0;
+  var words = ((row.outcome || '') + ' ' + (row.topic || '')).toLowerCase().split(/[^a-z]+/).filter(function (w) { return w.length > 4; });
+  var hits = [];
   notes.forEach(function (n) {
     n.text.split(/\n+/).forEach(function (para) {
       if (para.length < 40) return;
       var low = para.toLowerCase(), s = words.filter(function (w) { return low.indexOf(w) >= 0; }).length;
-      if (s > score) { score = s; best = {para: para, title: n.title}; }
+      if (s >= 2) hits.push({s: s, para: para.slice(0, 250), title: n.title});
     });
   });
-  if (best && score >= 2) { row.note = best.para.slice(0, 300); row.noteTitle = best.title; }
+  hits.sort(function (a, b) { return b.s - a.s; });
+  hits = hits.slice(0, 3);
+  if (!hits.length) return;
+  row.note = hits.map(function (h) { return h.para; }).join('\n');
+  row.noteTitle = hits[0].title;
+  row.method += '\nFrom my notes: ' + row.note;
+  row.refs += '; My notes: ' + hits[0].title;
 }
 function showScheme() {
   var L = window.lastScheme, x = L.cls, rows = '';
@@ -330,5 +337,3 @@ async function readNote(file) {
   var text;
   try {
     if (/\.docx$/i.test(file.name)) {
-      var doc = new DOMParser().parseFromString(await documentXml(file), 'application/xml');
-      text = Array.prototype.filter.call(doc.getElementsByTagName('*'), function (e) { return e.localName === 'p'; }
